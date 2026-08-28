@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Bazaar — Head Merchant Assessment</title>
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@500;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+:root{
+  --ink:#181511;
+  --paper:#EFECE3;
+  --white:#FFFFFF;
+  --rust:#9C3E1B;
+  --rust-light:#F4E4DB;
+  --ledger:#2B5C52;
+  --ledger-light:#E1EAE7;
+  --steel:#6B6558;
+  --border:#D9D3C4;
+  --red:#B3261E;
+  --font-display:'Roboto Slab', serif;
+  --font-body:'Inter', -apple-system, sans-serif;
+  --font-mono:'IBM Plex Mono', monospace;
+  --radius:6px;
+}
+
+*{box-sizing:border-box; margin:0; padding:0;}
+
+body{
+  font-family:var(--font-body);
+  background:var(--paper);
+  color:var(--ink);
+  line-height:1.6;
+  min-height:100vh;
+}
+
+.header{
+  background:var(--ink);
+  color:var(--paper);
+  padding:22px 32px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+}
+.header-brand{display:flex; align-items:center; gap:14px;}
+.header-mark{
+  width:40px; height:40px;
+  background:var(--rust);
+  border-radius:4px;
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-mono); font-weight:600; font-size:15px;
+  color:var(--paper);
+  flex-shrink:0;
+}
+.header-text h1{
+  font-family:var(--font-display);
+  font-size:19px;
+  font-weight:700;
+  letter-spacing:0.2px;
+}
+.header-text p{
+  font-family:var(--font-mono);
+  font-size:11px;
+  letter-spacing:0.6px;
+  text-transform:uppercase;
+  color:#A8A296;
+  margin-top:3px;
+}
+
+.timer-strip{
+  font-family:var(--font-mono);
+  font-size:12px;
+  letter-spacing:0.5px;
+  color:#A8A296;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.timer-strip .dot{width:6px; height:6px; border-radius:50%; background:var(--rust); flex-shrink:0;}
+.timer-strip.warn .dot{animation:blink 1s infinite;}
+.timer-strip.warn .time{color:var(--rust); font-weight:600;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.25;}}
+
+.container{
+  max-width:720px;
+  margin:0 auto;
+  padding:48px 24px 80px;
+}
+
+.screen{display:none;}
+.screen.active{display:block; animation:fadein 0.25s ease;}
+@keyframes fadein{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+.tag{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-family:var(--font-mono);
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:0.8px;
+  text-transform:uppercase;
+  padding:5px 10px;
+  border:1px solid var(--rust);
+  color:var(--rust);
+  border-radius:3px;
+  background:var(--rust-light);
+  margin-bottom:16px;
+}
+.tag.ledger{border-color:var(--ledger); color:var(--ledger); background:var(--ledger-light);}
+.tag .sep{opacity:0.4;}
+
+.card{
+  background:var(--white);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:36px 36px;
+}
+@media(max-width:600px){.card{padding:26px 22px;}}
+
+.welcome h2{
+  font-family:var(--font-display);
+  font-size:28px;
+  font-weight:700;
+  margin-bottom:6px;
+}
+.welcome .subtitle{
+  color:var(--steel);
+  font-size:15px;
+  margin-bottom:24px;
+}
+.welcome .rule{height:1px; background:var(--border); margin:24px 0;}
+.welcome .module-list{list-style:none;}
+.welcome .module-list li{
+  display:flex;
+  gap:14px;
+  padding:14px 0;
+  border-bottom:1px solid var(--border);
+}
+.welcome .module-list li:last-child{border-bottom:none;}
+.welcome .module-num{
+  font-family:var(--font-mono);
+  font-size:12px;
+  font-weight:600;
+  color:var(--rust);
+  flex-shrink:0;
+  padding-top:2px;
+}
+.welcome .module-name{font-weight:600; font-size:15px; margin-bottom:3px;}
+.welcome .module-desc{color:var(--steel); font-size:13.5px;}
+.welcome .time-note{
+  margin-top:24px;
+  padding:16px 18px;
+  background:var(--rust-light);
+  border:1px solid var(--rust);
+  border-radius:var(--radius);
+  font-size:13.5px;
+  color:#5A2210;
+}
+.welcome .honesty-note{
+  margin-top:14px;
+  font-size:13px;
+  color:var(--steel);
+  font-style:italic;
+}
+.disclosure-note{
+  margin-top:18px;
+  font-size:11.5px;
+  color:var(--steel);
+  text-align:center;
+  line-height:1.5;
+}
+
+.field{margin-bottom:18px;}
+.field label{
+  display:block;
+  font-size:12.5px;
+  font-weight:600;
+  color:var(--steel);
+  text-transform:uppercase;
+  letter-spacing:0.4px;
+  margin-bottom:6px;
+}
+.field input{
+  width:100%;
+  padding:12px 14px;
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  font-family:var(--font-body);
+  font-size:14.5px;
+  background:var(--paper);
+}
+.field input:focus{outline:none; border-color:var(--rust); background:var(--white);}
+
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:14px 28px;
+  border-radius:var(--radius);
+  border:none;
+  font-family:var(--font-body);
+  font-weight:600;
+  font-size:14.5px;
+  cursor:pointer;
+  transition:all 0.15s;
+}
+.btn-primary{background:var(--ink); color:var(--paper);}
+.btn-primary:hover{background:#000;}
+.btn-primary:disabled{background:#B8B2A4; cursor:not-allowed;}
+.btn-row{margin-top:28px; display:flex; justify-content:flex-end;}
+
+.scenario-eyebrow{display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; flex-wrap:wrap; gap:10px;}
+.scenario-title{
+  font-family:var(--font-display);
+  font-size:20px;
+  font-weight:700;
+  margin-bottom:14px;
+  line-height:1.35;
+}
+.scenario-body{
+  font-size:15px;
+  color:#2A2620;
+  margin-bottom:26px;
+}
+.scenario-body p{margin-bottom:12px;}
+.scenario-body p:last-child{margin-bottom:0;}
+.scenario-data{
+  font-family:var(--font-mono);
+  font-size:12.5px;
+  background:var(--paper);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:14px 16px;
+  margin:16px 0;
+  color:#4A4638;
+  line-height:1.9;
+}
+
+.q-label{
+  font-size:13px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:0.4px;
+  color:var(--ink);
+  margin-bottom:12px;
+}
+
+.options{display:flex; flex-direction:column; gap:10px; margin-bottom:8px;}
+.option{
+  display:flex;
+  gap:12px;
+  align-items:flex-start;
+  padding:14px 16px;
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  cursor:pointer;
+  transition:all 0.12s;
+  background:var(--white);
+}
+.option:hover{border-color:var(--ink);}
+.option.selected{border-color:var(--rust); background:var(--rust-light);}
+.option-letter{
+  font-family:var(--font-mono);
+  font-weight:600;
+  font-size:12px;
+  color:var(--steel);
+  border:1px solid var(--border);
+  border-radius:50%;
+  width:22px; height:22px;
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0;
+  margin-top:1px;
+}
+.option.selected .option-letter{border-color:var(--rust); color:var(--rust); background:var(--white);}
+.option-text{font-size:14.5px;}
+
+textarea{
+  width:100%;
+  min-height:140px;
+  padding:14px 16px;
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  font-family:var(--font-body);
+  font-size:14.5px;
+  resize:vertical;
+  background:var(--paper);
+  line-height:1.6;
+}
+textarea:focus{outline:none; border-color:var(--rust); background:var(--white);}
+.char-count{font-size:11.5px; color:var(--steel); margin-top:6px; text-align:right;}
+
+.followup{
+  margin-top:24px;
+  padding-top:24px;
+  border-top:1px dashed var(--border);
+}
+
+.pair-screen{text-align:center;}
+.pair-progress{
+  font-family:var(--font-mono);
+  font-size:11.5px;
+  color:var(--steel);
+  letter-spacing:0.4px;
+  margin-bottom:28px;
+}
+.pair-progress-bar{
+  height:3px;
+  background:var(--border);
+  border-radius:2px;
+  margin-top:8px;
+  overflow:hidden;
+}
+.pair-progress-fill{height:100%; background:var(--rust); transition:width 0.2s;}
+.pair-instruction{font-size:13.5px; color:var(--steel); margin-bottom:22px;}
+.pair-options{display:flex; flex-direction:column; gap:12px; max-width:520px; margin:0 auto;}
+.pair-btn{
+  padding:18px 22px;
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  background:var(--white);
+  cursor:pointer;
+  font-size:14.5px;
+  line-height:1.55;
+  font-family:var(--font-body);
+  text-align:left;
+  transition:all 0.15s;
+  color:var(--ink);
+}
+.pair-btn:hover{border-color:var(--ink); background:#FAFAF7;}
+.pair-btn.selected{border-color:var(--rust); background:var(--rust-light); font-weight:500;}
+
+.thankyou{text-align:center; padding:50px 30px;}
+.thankyou .check{
+  width:56px; height:56px;
+  background:var(--ledger);
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  margin:0 auto 22px;
+  font-size:24px;
+  color:var(--white);
+}
+.thankyou h2{font-family:var(--font-display); font-size:24px; margin-bottom:12px;}
+.thankyou p{color:var(--steel); font-size:14.5px; max-width:440px; margin:0 auto;}
+
+.validation-msg{color:var(--red); font-size:13px; margin-top:10px; display:none;}
+.validation-msg.visible{display:block;}
+
+@media(max-width:600px){
+  .container{padding:32px 16px 60px;}
+  .header{padding:18px 20px;}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-brand">
+    <div class="header-mark">TB</div>
+    <div class="header-text">
+      <h1>The Bazaar</h1>
+      <p>Head Merchant — Candidate Assessment</p>
+    </div>
+  </div>
+  <div class="timer-strip" id="timerStrip">
+    <span class="dot"></span>
+    <span>TIME REMAINING</span>
+    <span class="time" id="timerDisplay">45:00</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="screen active" id="screenWelcome">
+    <div class="card welcome">
+      <div class="tag">Candidate Intake</div>
+      <h2>Head Merchant Assessment</h2>
+      <p class="subtitle">This assessment has three modules and is timed at 45 minutes. The timer starts when you click Begin and runs continuously across all modules — it does not pause between sections.</p>
+
+      <div class="field">
+        <label for="candName">Full name</label>
+        <input type="text" id="candName" placeholder="Jane Smith" autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="candEmail">Email</label>
+        <input type="email" id="candEmail" placeholder="jane@example.com" autocomplete="email">
+      </div>
+      <div class="validation-msg" id="introValidation">Please enter your name and email to begin.</div>
+
+      <div class="rule"></div>
+
+      <ul class="module-list">
+        <li>
+          <div class="module-num">01</div>
+          <div>
+            <div class="module-name">Buying Decisions</div>
+            <div class="module-desc">Five buying scenarios, each with a decision and a short follow-up on your reasoning.</div>
+          </div>
+        </li>
+        <li>
+          <div class="module-num">02</div>
+          <div>
+            <div class="module-name">Trend & Channel Strategy</div>
+            <div class="module-desc">Three open-ended questions on trend-spotting, sales collaboration, and channel pricing.</div>
+          </div>
+        </li>
+        <li>
+          <div class="module-num">03</div>
+          <div>
+            <div class="module-name">Working Style</div>
+            <div class="module-desc">A series of forced-choice pairs about how you actually work.</div>
+          </div>
+        </li>
+      </ul>
+
+      <div class="time-note">
+        ⏱ Please make sure you have <strong>45 uninterrupted minutes</strong> before starting. The timer cannot be paused, and there is no back navigation once you move past a question.
+      </div>
+      <p class="honesty-note">There are no right answers in Module 3 — answer based on how you actually work, not how you think you should.</p>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btnBegin">Begin Assessment</button>
+      </div>
+      <p class="disclosure-note">This assessment uses artificial intelligence to help evaluate submitted responses. A human reviewer at The Bazaar makes the final hiring decision.</p>
+    </div>
+  </div>
+
+  <div class="screen" id="screenM1"></div>
+  <div class="screen" id="screenM2"></div>
+  <div class="screen" id="screenM3"></div>
+
+  <div class="screen" id="screenDone">
+    <div class="card thankyou">
+      <div class="check">✓</div>
+      <h2>Assessment complete</h2>
+      <p>Thank you for your time and thoughtfulness. Your responses have been submitted. Someone from The Bazaar will follow up on next steps.</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const FORMSPREE_ENDPOINT = "https://formspree.io/f/mgaeebey";
+const TOTAL_SECONDS = 45 * 60;
+
+const scenarios = [
+  {
+    lot: "LOT-01",
+    title: "The lot with no comps",
+    body: `<p>A liquidator you've worked with twice before calls with a full truckload of a small-appliance line: 4,200 units, a mix of three SKUs, none of which you've bought before and none currently listed on any major closeout platform you track. The brand is mid-tier and recognizable but not one you carry. Landed cost works out to 11% of original retail. The liquidator wants an answer in 48 hours because two other buyers are looking at it.</p><p>Your data team can't find sell-through history because the SKUs are new to the market. Your only signal is the liquidator's claim that "this category is moving" and a quick scan showing a competitor's site listed something adjacent last month.</p>`,
+    data: "UNITS: 4,200 (3 SKUs) &middot; LANDED: 11% of orig. retail &middot; DECISION WINDOW: 48 hrs &middot; SELL-THROUGH DATA: none",
+    qLabel: "What do you do?",
+    options: [
+      "Pass. Without sell-through data or a comp, the discount alone isn't a reason to take on the SKUs.",
+      "Buy a partial position (roughly a third of the lot) to get real sell-through data before committing further, and tell the liquidator you'll pass on the rest.",
+      "Buy the full lot. At 11% of retail the downside is limited even if it sells slowly, and the liquidator relationship is worth protecting.",
+      "Ask for 72 hours and use that time to get sales' read on whether any current accounts would take the category, then decide."
+    ],
+    followup: "Whichever you chose, walk through the specific risk you were most trying to avoid, and what would have had to be true for you to make the opposite call."
+  },
+  {
+    lot: "LOT-02",
+    title: "The account that won't stop asking",
+    body: `<p>Your sales lead for independent hardware and pet stores tells you that three of her top accounts have separately asked, unprompted, for more of a pet-grooming SKU you discontinued from active buying two months ago after your own velocity data showed it slowing across the broader base. She thinks there's real regional demand you're missing. Your dashboard still shows flat-to-declining sell-through in aggregate, but your aggregate view blends every region and account type together.</p>`,
+    data: "SKU STATUS: deprioritized 2 cycles ago &middot; AGGREGATE SELL-THROUGH: flat/declining &middot; UNPROMPTED REORDER REQUESTS: 3 (independent accounts, same sales rep)",
+    qLabel: "What do you do?",
+    options: [
+      "Trust the aggregate data. Three anecdotal requests from one rep's book isn't enough to reverse a trend call.",
+      "Ask sales to pull region- and channel-level sell-through before deciding anything, since the aggregate number may be masking a real pocket of demand.",
+      "Reinstate the SKU for those three accounts only, treating it as a targeted test rather than a broad reversal.",
+      "Reinstate it broadly. Three unprompted requests from the field is a stronger signal than a lagging dashboard number."
+    ],
+    followup: "What would it take for you to trust a sales signal over your own sell-through data the next time this comes up, and what would make you distrust it?"
+  },
+  {
+    lot: "LOT-03",
+    title: "The truck you can actually take",
+    body: `<p>Two lots are competing for the same open-to-buy this week. Warehouse receiving can only intake one truck before month-end, and neither liquidator will hold their lot past Friday, so this is one or the other, not both.</p>`,
+    data: "LOT A &mdash; 24,000 units &middot; cost $1.90/unit &middot; freight $10,400 flat &middot; sell-through forecast 60% &middot; expected floor price $6.50/unit<br>LOT B &mdash; 9,000 units &middot; cost $3.60/unit &middot; freight $3,600 flat &middot; sell-through forecast 82% &middot; expected floor price $9.75/unit",
+    qLabel: "Which lot do you take, and what's the number that decided it?",
+    options: [
+      "Take Lot A. It produces more total expected gross-profit dollars, and total dollars are what fund the rest of the quarter.",
+      "Take Lot B. Its return per dollar invested is meaningfully higher and it ties up much less capital, even though its expected profit is close to Lot A's.",
+      "Take whichever lot has the higher sell-through forecast, since forecast accuracy is the biggest source of uncertainty in either number.",
+      "Pass on both this week and preserve the open-to-buy for a lot with a clearer number, since the two options are close enough that the difference isn't decisive."
+    ],
+    followup: "Show the actual numbers you used: expected profit dollars and return per dollar invested for both lots. Then recompute your chosen lot's expected profit if sell-through comes in 15 points below forecast, and say whether that changes your answer."
+  },
+  {
+    lot: "LOT-04",
+    title: "Off the plan, on the table",
+    body: `<p>Your buying plan for the quarter is built around five core categories. A broker offers you a one-time lot of outdoor recreation gear, well outside your core categories, at 9% of retail with strong specs and clean packaging. It's a legitimate opportunity on its own terms, but you don't have existing sales relationships, category knowledge, or account demand mapped for outdoor recreation.</p>`,
+    data: "CATEGORY: outdoor recreation (non-core) &middot; LANDED: 9% of orig. retail &middot; EXISTING ACCOUNT DEMAND MAPPED: none &middot; ONE-TIME OFFER",
+    qLabel: "What do you do?",
+    options: [
+      "Pass. A great price in a category you haven't mapped account demand for is still a guess, and guesses compound across a portfolio.",
+      "Take a small test position and use sales to shop it to two or three accounts before deciding whether to go bigger.",
+      "Take the full lot. At 9% of retail the margin cushion covers the learning curve even if initial sell-through is slow.",
+      "Pass on this specific lot, but ask the broker what else they have in outdoor recreation to evaluate opening the category deliberately, rather than reactively."
+    ],
+    followup: "How do you tell the difference, in general, between an opportunistic buy worth taking outside your plan and one that's just a good story?"
+  },
+  {
+    lot: "LOT-05",
+    title: "The supplier you can't fully verify",
+    body: `<p>A new liquidation source, unlike your two established suppliers, is offering pricing 15-20% better than your usual sources across several categories you buy regularly. Their paperwork is thinner than what you're used to: manifest counts have been off by small percentages twice in early conversations, and they've been vague about the original source of the goods. They want to start with a large first order to prove the relationship is worth it on both sides.</p>`,
+    data: "PRICING ADVANTAGE: 15-20% vs. current suppliers &middot; MANIFEST DISCREPANCIES: 2 (small, pre-order) &middot; SOURCE OF GOODS: not fully disclosed &middot; REQUESTED FIRST ORDER: large",
+    qLabel: "What do you do?",
+    options: [
+      "Walk away. Manifest discrepancies and vagueness about sourcing before you've even placed an order is a pattern, not a coincidence.",
+      "Counter with a small first order and independent verification of manifest accuracy before considering anything larger.",
+      "Take the large first order but only on categories where a bad outcome is cheap to absorb, to test the relationship at controlled risk.",
+      "Ask a peer buyer or your network if anyone else has used this source, and let that reference check decide it rather than the pricing alone."
+    ],
+    followup: "What's the smallest number of additional data points that would change your answer here, and why those specifically?"
+  }
+];
+
+const openQuestions = [
+  {
+    title: "Spotting it before it's obvious",
+    body: `<p>By the time a category is showing up in aggregate sell-through data, other buyers have usually already noticed it too. Describe how you would actually go about identifying a category or product trend early, before it's visible in the numbers everyone else is looking at. Be specific about the signals you'd track and where they'd come from.</p>`
+  },
+  {
+    title: "Voice of the customer, without the loudest voice winning",
+    body: `<p>Sales teams are close to accounts and hear real signal, but the accounts that talk the most aren't always the ones that matter most, and individual reps can have blind spots or incentives of their own. Describe how you'd structure your working relationship with sales so you get genuine, useful account intelligence without letting the most vocal account or rep drive your buying decisions.</p>`
+  },
+  {
+    title: "One assortment, two very different customers",
+    body: `<p>The Bazaar sells the same underlying inventory into two very different kinds of accounts: large off-price retail chains that buy in big blocks and negotiate hard, and thousands of small independent stores that buy in small quantities but at better margin and with less negotiating leverage against them. Describe how your approach to pricing and buying cadence would actually differ between these two channels, and where you'd want them to stay consistent.</p>`
+  }
+];
+
+const pairs = [
+["I'd rather wait for one more data point than commit on a strong hunch.", "I trust a strong hunch enough to act on it before the data catches up."],
+["When a deal looks good, I look harder for the reason it might not be.", "When a deal looks good, I look for reasons to move fast on it."],
+["I build a model to check my read on a category, even when I'm confident.", "I check my read against a model only if something feels off."],
+["I'd describe myself as someone who trusts numbers over stories.", "I'd describe myself as someone who trusts a good story over a thin number."],
+["Given a choice, I'd spend an extra day validating a forecast.", "Given a choice, I'd spend that extra day getting the deal signed."],
+["I'm more comfortable being precisely wrong than roughly right.", "I'm more comfortable being roughly right than precisely wrong."],
+["I'd rather pass on ten good deals than take one that goes badly.", "I'd rather take ten deals knowing one or two will go badly."],
+["A deal with a capped downside is more interesting to me than one with a bigger upside.", "A deal with a bigger upside is more interesting to me than one with a capped downside."],
+["I size my buys to survive being wrong.", "I size my buys to make being right count."],
+["I'm the person on a team who asks what could go wrong.", "I'm the person on a team who asks what we're waiting for."],
+["Uncommitted capital sitting idle bothers me more than a bad buy.", "A bad buy bothers me more than uncommitted capital sitting idle."],
+["I'd describe my instinct as conservative until proven otherwise.", "I'd describe my instinct as aggressive until proven wrong."],
+["I'd rather sales bring me their read even if it slows down my process.", "I'd rather move on my own data and loop sales in once I've decided."],
+["I actively look for reasons a rep's field read might be right even when my data disagrees.", "I mostly look for reasons a rep's field read might be biased."],
+["Building trust with the sales team is part of my job, not a side effect of it.", "Building trust with sales matters, but it's their job to earn my attention, not mine to build the relationship."],
+["I'd rather over-communicate a buying decision to sales than let them find out from the numbers.", "I'd rather let the numbers speak and only explain a decision if someone asks."],
+["When sales pushes back on a call I made, my first instinct is to ask what they're seeing.", "When sales pushes back on a call I made, my first instinct is to explain why the data says otherwise."],
+["I'd rather sit in on account calls occasionally, even if it's not required of me.", "I'd rather stay focused on buying and let sales own the account relationship fully."],
+["I'll walk away from a deal over a price gap most people would just close.", "I'll close a price gap most people would walk away from, if the deal is otherwise right."],
+["I'd rather win the number and let the relationship recover than protect the relationship and give up the number.", "I'd rather protect the relationship and give up some of the number."],
+["Silence in a negotiation doesn't bother me at all.", "Silence in a negotiation makes me want to fill it."],
+["I enjoy negotiating for its own sake.", "I negotiate because it's necessary, not because I enjoy it."],
+["I'll reopen a term after a deal is verbally agreed if new information justifies it.", "Once a deal is verbally agreed, I hold the line even if new information comes up."],
+["I'm more comfortable being the one who names a number first.", "I'm more comfortable letting the other side name a number first."],
+["I'll make a call today on 70% of the information I'd want.", "I'd rather wait for 90% of the information even if it costs me a day or two."],
+["Indecision costs more than a wrong decision, in my experience.", "A wrong decision costs more than a slow one, in my experience."],
+["I can hold two people disagreeing with my call without it changing my confidence in it.", "If two people push back on my call, I start reconsidering it."],
+["I set myself a deadline to decide and stick to it even under pressure to extend it.", "I'll extend a decision deadline if there's a real chance more information changes the answer."],
+["Once I've decided, I move on. I don't relitigate it in my head.", "I keep turning a decision over even after I've made it, checking if I got it right."],
+["I'm comfortable being the only person in the room who's sure.", "I'd rather build consensus before being sure myself."],
+["I'd rather stay inside my plan and miss a good outside opportunity than chase it.", "I'd rather chase a good opportunity outside my plan than stay rigidly inside it."],
+["A great price in a category I don't know well still makes me nervous.", "A great price in a category I don't know well is still a great price."],
+["I think a buying plan should flex often as new opportunities show up.", "I think a buying plan should flex rarely, or it stops being a plan."],
+["I'd rather build deep expertise in a few categories than spread across many.", "I'd rather cover a lot of categories reasonably well than go deep in a few."],
+["Saying no to an off-plan deal is usually the easy call for me.", "Saying no to an off-plan deal usually takes real discipline for me."],
+["I think about my assortment as a whole first, and individual deals second.", "I think about individual deals first, and how they fit the assortment second."],
+["A 48-hour deadline on a deal energizes me.", "A 48-hour deadline on a deal makes me want more time, not less."],
+["I do my best thinking under time pressure.", "I do my best thinking with no clock running."],
+["I'd rather work in a business where deals disappear if you're slow.", "I'd rather work in a business with more predictable timelines."],
+["Fast-moving inventory that needs daily decisions sounds like the fun part of this job.", "Fast-moving inventory that needs daily decisions sounds like the exhausting part of this job."],
+["I check on open deals constantly until they're resolved.", "I check on open deals on a set schedule and let them come to me."],
+["I'd rather have five smaller decisions to make today than one big one to make next week.", "I'd rather have one big decision next week than five smaller ones today."]
+];
+
+const state = {
+  name: "", email: "",
+  m1: scenarios.map(() => ({ choice: null, followup: "" })),
+  m2: openQuestions.map(() => ""),
+  m3: new Array(pairs.length).fill(null),
+  m1idx: 0, m2idx: 0, m3idx: 0,
+  startTime: null,
+  submitted: false
+};
+
+let timerInterval = null;
+
+function startTimer(){
+  state.startTime = Date.now();
+  timerInterval = setInterval(updateTimer, 1000);
+  updateTimer();
+}
+function updateTimer(){
+  const elapsed = Math.floor((Date.now() - state.startTime) / 1000);
+  const remaining = TOTAL_SECONDS - elapsed;
+  const strip = document.getElementById('timerStrip');
+  const display = document.getElementById('timerDisplay');
+  if(remaining <= 0){
+    display.textContent = "00:00";
+    clearInterval(timerInterval);
+    autoSubmit();
+    return;
+  }
+  const m = Math.floor(remaining / 60);
+  const s = remaining % 60;
+  display.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  if(remaining <= 300) strip.classList.add('warn'); else strip.classList.remove('warn');
+}
+function autoSubmit(){
+  if(state.submitted) return;
+  submitAssessment();
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+document.getElementById('btnBegin').addEventListener('click', () => {
+  const name = document.getElementById('candName').value.trim();
+  const email = document.getElementById('candEmail').value.trim();
+  const validation = document.getElementById('introValidation');
+  if(!name || !email || !email.includes('@')){
+    validation.classList.add('visible');
+    return;
+  }
+  validation.classList.remove('visible');
+  state.name = name;
+  state.email = email;
+  startTimer();
+  renderM1();
+  showScreen('screenM1');
+});
+
+function renderM1(){
+  const i = state.m1idx;
+  const sc = scenarios[i];
+  const el = document.getElementById('screenM1');
+  el.innerHTML = `
+    <div class="card">
+      <div class="scenario-eyebrow">
+        <div class="tag">Module 1 <span class="sep">/</span> ${sc.lot}</div>
+        <div class="tag ledger">Scenario ${i+1} of ${scenarios.length}</div>
+      </div>
+      <div class="scenario-title">${sc.title}</div>
+      <div class="scenario-body">${sc.body}</div>
+      <div class="scenario-data">${sc.data}</div>
+      <div class="q-label">${sc.qLabel}</div>
+      <div class="options" id="m1options"></div>
+      <div class="followup" id="m1followup" style="display:none;">
+        <div class="q-label">Follow-up</div>
+        <p style="font-size:14.5px; color:#2A2620; margin-bottom:14px;">${sc.followup}</p>
+        <textarea id="m1textarea" placeholder="Type your answer here..."></textarea>
+        <div class="char-count"><span id="m1charcount">0</span> characters</div>
+      </div>
+      <div class="validation-msg" id="m1validation">Please select an option and answer the follow-up before continuing.</div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="m1next">${i === scenarios.length - 1 ? 'Continue to Module 2' : 'Next Scenario'}</button>
+      </div>
+    </div>
+  `;
+
+  const optWrap = document.getElementById('m1options');
+  sc.options.forEach((opt, idx) => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.innerHTML = `<div class="option-letter">${String.fromCharCode(65+idx)}</div><div class="option-text">${opt}</div>`;
+    div.addEventListener('click', () => {
+      optWrap.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+      div.classList.add('selected');
+      state.m1[i].choice = idx;
+      document.getElementById('m1followup').style.display = 'block';
+    });
+    optWrap.appendChild(div);
+  });
+
+  if(state.m1[i].choice !== null){
+    optWrap.children[state.m1[i].choice].classList.add('selected');
+    document.getElementById('m1followup').style.display = 'block';
+  }
+
+  const ta = document.getElementById('m1textarea');
+  ta.value = state.m1[i].followup;
+  document.getElementById('m1charcount').textContent = ta.value.length;
+  ta.addEventListener('input', () => {
+    state.m1[i].followup = ta.value;
+    document.getElementById('m1charcount').textContent = ta.value.length;
+  });
+
+  document.getElementById('m1next').addEventListener('click', () => {
+    if(state.m1[i].choice === null || state.m1[i].followup.trim().length < 15){
+      document.getElementById('m1validation').classList.add('visible');
+      return;
+    }
+    document.getElementById('m1validation').classList.remove('visible');
+    if(i === scenarios.length - 1){
+      renderM2();
+      showScreen('screenM2');
+    } else {
+      state.m1idx++;
+      renderM1();
+    }
+  });
+}
+
+function renderM2(){
+  const i = state.m2idx;
+  const q = openQuestions[i];
+  const el = document.getElementById('screenM2');
+  el.innerHTML = `
+    <div class="card">
+      <div class="scenario-eyebrow">
+        <div class="tag">Module 2</div>
+        <div class="tag ledger">Question ${i+1} of ${openQuestions.length}</div>
+      </div>
+      <div class="scenario-title">${q.title}</div>
+      <div class="scenario-body">${q.body}</div>
+      <textarea id="m2textarea" placeholder="Type your answer here..."></textarea>
+      <div class="char-count"><span id="m2charcount">0</span> characters</div>
+      <div class="validation-msg" id="m2validation">Please write a response before continuing.</div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="m2next">${i === openQuestions.length - 1 ? 'Continue to Module 3' : 'Next Question'}</button>
+      </div>
+    </div>
+  `;
+  const ta = document.getElementById('m2textarea');
+  ta.value = state.m2[i];
+  document.getElementById('m2charcount').textContent = ta.value.length;
+  ta.addEventListener('input', () => {
+    state.m2[i] = ta.value;
+    document.getElementById('m2charcount').textContent = ta.value.length;
+  });
+  document.getElementById('m2next').addEventListener('click', () => {
+    if(state.m2[i].trim().length < 20){
+      document.getElementById('m2validation').classList.add('visible');
+      return;
+    }
+    document.getElementById('m2validation').classList.remove('visible');
+    if(i === openQuestions.length - 1){
+      renderM3();
+      showScreen('screenM3');
+    } else {
+      state.m2idx++;
+      renderM2();
+    }
+  });
+}
+
+function renderM3(){
+  const i = state.m3idx;
+  const pair = pairs[i];
+  const pct = Math.round((i / pairs.length) * 100);
+  const el = document.getElementById('screenM3');
+  el.innerHTML = `
+    <div class="card pair-screen">
+      <div class="pair-progress">
+        PAIR ${String(i+1).padStart(2,'0')} / ${pairs.length}
+        <div class="pair-progress-bar"><div class="pair-progress-fill" style="width:${pct}%;"></div></div>
+      </div>
+      <div class="pair-instruction">Choose the statement that's closer to how you actually operate.</div>
+      <div class="pair-options" id="m3options"></div>
+    </div>
+  `;
+  const wrap = document.getElementById('m3options');
+  pair.forEach((text, idx) => {
+    const btn = document.createElement('div');
+    btn.className = 'pair-btn';
+    btn.textContent = text;
+    btn.addEventListener('click', () => {
+      state.m3[i] = idx;
+      setTimeout(() => {
+        if(i === pairs.length - 1){
+          submitAssessment();
+        } else {
+          state.m3idx++;
+          renderM3();
+        }
+      }, 150);
+    });
+    wrap.appendChild(btn);
+  });
+}
+
+function submitAssessment(){
+  if(state.submitted) return;
+  state.submitted = true;
+  clearInterval(timerInterval);
+
+  const payload = {
+    candidate_name: state.name,
+    candidate_email: state.email,
+    submitted_at: new Date().toISOString(),
+    module_1_scenarios: scenarios.map((sc, idx) => ({
+      lot: sc.lot,
+      title: sc.title,
+      selected_option: state.m1[idx].choice !== null ? sc.options[state.m1[idx].choice] : null,
+      followup_response: state.m1[idx].followup
+    })),
+    module_2_open_questions: openQuestions.map((q, idx) => ({
+      title: q.title,
+      response: state.m2[idx]
+    })),
+    module_3_behavioral_pairs: pairs.map((pair, idx) => ({
+      pair_index: idx + 1,
+      option_a: pair[0],
+      option_b: pair[1],
+      selected: state.m3[idx] !== null ? pair[state.m3[idx]] : null
+    }))
+  };
+
+  fetch(FORMSPREE_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify(payload)
+  }).catch(err => console.error('Submission error:', err))
+    .finally(() => {
+      showScreen('screenDone');
+    });
+}
+</script>
+</body>
+</html>
